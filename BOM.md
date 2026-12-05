@@ -6,10 +6,10 @@ Quantities are for **one light**. Double them for the night light plus the chore
 
 | # | Part | Qty | Have it? | Notes |
 |---|---|---|---|---|
-| 1 | AZ-Delivery ESP32 devkit, 38-pin, ESP32-WROOM-32, micro-USB | 1 | yes (1 in photos) | Headers are already soldered on; the pins get trimmed, see ASSEMBLY.md |
-| 2 | WS2812 ring, 12 LEDs, 50 mm ("WS2812-12") | 1 | yes (1 in photos) | File off the break-off tabs first |
-| 3 | 4-channel BSS138 level shifter, about 13 × 15.5 mm | 1 | yes (1 in photos) | Try this first |
-| 4 | USB-C female pigtail, 2-wire | 1 | yes (1 in photos) | **Test it with a C-to-C cable** (ARCHITECTURE 2.3) |
+| 1 | AZ-Delivery ESP32 devkit, 38-pin, ESP32-WROOM-32, micro-USB | 1 | yes | Headers are already soldered on; the pins get trimmed, see ASSEMBLY.md |
+| 2 | WS2812 ring, 12 LEDs, 50 mm ("WS2812-12") | 1 | yes | File off the break-off tabs first |
+| 3 | 4-channel BSS138 level shifter, about 13 × 15.5 mm | 1 | yes | Try this first |
+| 4 | USB-C female pigtail, 2-wire | 1 | yes | **Test it with a C-to-C cable** (ARCHITECTURE 2.3) |
 | 5 | Resistor 330 Ω (up to 470 Ω), 1/4 W | 1 | yes (spares) | Data line |
 | 6 | Electrolytic capacitor, 220 to 1000 µF, **max 8 × 12 mm** | 1 | yes (spares) | Any 220 to 1000 µF, 6.3 V or more, works. Choose one no bigger than 8 × 12 mm; a 220 µF is usually smaller |
 | 7 | USB supply, 5 V, 1 A or more, and cable | 1 | yes | |

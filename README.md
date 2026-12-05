@@ -23,8 +23,6 @@ Parts already on hand:
 | 5 V power supplies | USB power source. |
 | Pin headers, solder, wire | |
 
-Photos of the parts, used for some of the sizes, are in [photos/](photos/).
-
 The full list, including what to buy, is in [BOM.md](BOM.md).
 
 ## Build it
@@ -49,7 +47,6 @@ A round case, 52 mm across at the front and 77.7 mm at the back, 25 mm deep. It 
 | [cad/](cad/README.md) | Parametric enclosure, STL and STEP |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Design and reasons |
 | [TODO.md](TODO.md) | What is left to do |
-| [photos/](photos/) | Photos of the parts and caliper measurements |
 
 ## Tools
 
