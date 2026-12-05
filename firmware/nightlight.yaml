@@ -1,0 +1,65 @@
+# Sleep / wake night light: the common light plus a built-in schedule, used only when the
+# MQTT broker has been unreachable for 10 minutes. Node-RED takes over again on reconnect,
+# because the broker re-sends its retained command.
+substitutions:
+  name: nightlight
+  timezone: Europe/Helsinki
+  # Fallback times, minutes after midnight. Keep in step with the Node-RED schedule.
+  sleep_from: "1170"          # 19:30
+  wake_from: "420"            # 07:00
+  off_from: "480"             # 08:00
+
+packages:
+  common: !include common.yaml
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: ${timezone}
+
+globals:
+  - id: minutes_offline
+    type: int
+    initial_value: "0"
+  - id: fallback_phase        # -1 none, 0 off, 1 sleep, 2 wake
+    type: int
+    initial_value: "-1"
+
+interval:
+  - interval: 60s
+    then:
+      - lambda: |-
+          if (id(mqtt_client).is_connected()) {
+            id(minutes_offline) = 0;
+            id(fallback_phase) = -1;
+            return;
+          }
+          if (id(minutes_offline) < 10) {
+            id(minutes_offline)++;
+            return;
+          }
+          auto now = id(sntp_time).now();
+          if (!now.is_valid()) return;   // no clock: keep showing the last state
+          const int m = now.hour * 60 + now.minute;
+          int phase = 0;
+          if (m >= ${sleep_from} || m < ${wake_from}) phase = 1;
+          else if (m < ${off_from}) phase = 2;
+          if (phase == id(fallback_phase)) return;   // only act on changes
+          id(fallback_phase) = phase;
+          ESP_LOGW("fallback", "Broker unreachable, using built-in schedule, phase %d", phase);
+          if (phase == 0) {
+            auto call = id(ring).turn_off();
+            call.perform();
+            return;
+          }
+          auto call = id(ring).turn_on();
+          if (phase == 1) {
+            call.set_rgb(1.0f, 0.235f, 0.0f);     // 255,60,0
+            call.set_brightness(0.275f);          // 70
+            call.set_effect("three");
+          } else {
+            call.set_rgb(0.0f, 1.0f, 0.157f);     // 0,255,40
+            call.set_brightness(0.314f);          // 80
+            call.set_effect("None");
+          }
+          call.perform();

@@ -1,0 +1,7 @@
+{
+  "name": "statuslight-node-red-tests",
+  "private": true,
+  "description": "End-to-end test of flows.json: real Node-RED, a local MQTT broker and a fake light",
+  "scripts": { "test": "node test_flows.js" },
+  "devDependencies": { "aedes": "^1.2.0", "mqtt": "^5.17.0", "node-red": "^5.0.10" }
+}

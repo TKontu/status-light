@@ -1,0 +1,6 @@
+# Pending-chore light. Copy this file and change `name` to make another plain light.
+substitutions:
+  name: chores
+
+packages:
+  common: !include common.yaml

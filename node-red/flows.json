@@ -1,0 +1,415 @@
+[
+  {
+    "id": "sl_tab",
+    "type": "tab",
+    "label": "Status lights",
+    "disabled": false,
+    "info": "See node-red/README.md"
+  },
+  {
+    "id": "sl_broker",
+    "type": "mqtt-broker",
+    "name": "Home MQTT",
+    "broker": "localhost",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "birthTopic": "",
+    "closeTopic": "",
+    "willTopic": ""
+  },
+  {
+    "id": "sl_c0",
+    "type": "comment",
+    "z": "sl_tab",
+    "x": 220,
+    "y": 40,
+    "wires": [],
+    "name": "1. Every light command goes through the palette",
+    "info": ""
+  },
+  {
+    "id": "sl_palette",
+    "type": "function",
+    "z": "sl_tab",
+    "x": 620,
+    "y": 200,
+    "wires": [
+      [
+        "sl_out"
+      ]
+    ],
+    "name": "Palette (edit looks here)",
+    "func": "// in: msg.device, msg.look    out: retained MQTT command\n// effect: None = whole ring, one / three / six = only that many LEDs, pulse\nconst LOOKS = {\n    off:   { state: \"OFF\" },\n    sleep: { state: \"ON\", brightness: 70,  color: { r: 255, g: 60,  b: 0  }, effect: \"three\" },\n    wake:  { state: \"ON\", brightness: 80,  color: { r: 0,   g: 255, b: 40 }, effect: \"None\" },\n    chore: { state: \"ON\", brightness: 140, color: { r: 0,   g: 80,  b: 255 }, effect: \"None\" },\n};\nconst look = LOOKS[msg.look];\nif (!look) { node.error(\"Unknown look: \" + msg.look, msg); return null; }\nnode.status({ text: msg.device + \": \" + msg.look });\nreturn { topic: `statuslight/${msg.device}/light/ring/command`, payload: look, qos: 1, retain: true };",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "sl_out",
+    "type": "mqtt out",
+    "z": "sl_tab",
+    "x": 840,
+    "y": 200,
+    "wires": [],
+    "name": "to light (retained)",
+    "topic": "",
+    "qos": "1",
+    "retain": "true",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "sl_broker"
+  },
+  {
+    "id": "sl_c1",
+    "type": "comment",
+    "z": "sl_tab",
+    "x": 210,
+    "y": 100,
+    "wires": [],
+    "name": "2. Night light: schedule, with manual override",
+    "info": ""
+  },
+  {
+    "id": "sl_tick",
+    "type": "inject",
+    "z": "sl_tab",
+    "x": 140,
+    "y": 140,
+    "wires": [
+      [
+        "sl_sched"
+      ]
+    ],
+    "name": "every minute",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "60",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "2",
+    "topic": "",
+    "payload": "tick",
+    "payloadType": "str"
+  },
+  {
+    "id": "sl_m_auto",
+    "type": "inject",
+    "z": "sl_tab",
+    "x": 140,
+    "y": 180,
+    "wires": [
+      [
+        "sl_sched"
+      ]
+    ],
+    "name": "back to schedule",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "2",
+    "topic": "",
+    "payload": "auto",
+    "payloadType": "str"
+  },
+  {
+    "id": "sl_m_sleep",
+    "type": "inject",
+    "z": "sl_tab",
+    "x": 140,
+    "y": 220,
+    "wires": [
+      [
+        "sl_sched"
+      ]
+    ],
+    "name": "force sleep",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "2",
+    "topic": "",
+    "payload": "sleep",
+    "payloadType": "str"
+  },
+  {
+    "id": "sl_m_wake",
+    "type": "inject",
+    "z": "sl_tab",
+    "x": 140,
+    "y": 260,
+    "wires": [
+      [
+        "sl_sched"
+      ]
+    ],
+    "name": "force wake",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "2",
+    "topic": "",
+    "payload": "wake",
+    "payloadType": "str"
+  },
+  {
+    "id": "sl_m_off",
+    "type": "inject",
+    "z": "sl_tab",
+    "x": 140,
+    "y": 300,
+    "wires": [
+      [
+        "sl_sched"
+      ]
+    ],
+    "name": "force off",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "2",
+    "topic": "",
+    "payload": "off",
+    "payloadType": "str"
+  },
+  {
+    "id": "sl_sched",
+    "type": "function",
+    "z": "sl_tab",
+    "x": 380,
+    "y": 200,
+    "wires": [
+      [
+        "sl_palette"
+      ]
+    ],
+    "name": "Schedule (edit times here)",
+    "func": "// Times are the Node-RED machine's local time. Keep in step with firmware/nightlight.yaml.\nconst WEEKDAY = { sleep: \"19:30\", wake: \"07:00\", off: \"08:00\" };\nconst WEEKEND = { sleep: \"19:30\", wake: \"07:00\", off: \"08:00\" };\n\nconst min = s => { const [h, m] = s.split(\":\").map(Number); return h * 60 + m; };\nconst now = msg.now ? new Date(msg.now) : new Date();   // msg.now is for testing\nconst t = [0, 6].includes(now.getDay()) ? WEEKEND : WEEKDAY;\nconst m = now.getHours() * 60 + now.getMinutes();\nconst planned = (m >= min(t.sleep) || m < min(t.wake)) ? \"sleep\" : (m < min(t.off) ? \"wake\" : \"off\");\n\n// A manual choice lasts until the schedule next changes, or \"auto\".\nlet manual = context.get(\"manual\") || null;\nif ([\"sleep\", \"wake\", \"off\"].includes(msg.payload)) manual = { look: msg.payload, during: planned };\nif (msg.payload === \"auto\" || (manual && manual.during !== planned)) manual = null;\ncontext.set(\"manual\", manual);\n\nconst look = manual ? manual.look : planned;\nnode.status({ text: look + (manual ? \" (manual)\" : \"\") });\nif (look === context.get(\"last\")) return null;\ncontext.set(\"last\", look);\nreturn { device: \"nightlight\", look };",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "sl_c2",
+    "type": "comment",
+    "z": "sl_tab",
+    "x": 270,
+    "y": 360,
+    "wires": [],
+    "name": "3. Chores: publish pending / done, retained, to home/chores/<chore>",
+    "info": ""
+  },
+  {
+    "id": "sl_chore_in",
+    "type": "mqtt in",
+    "z": "sl_tab",
+    "x": 130,
+    "y": 400,
+    "wires": [
+      [
+        "sl_chores"
+      ]
+    ],
+    "name": "",
+    "topic": "home/chores/+",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "sl_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0
+  },
+  {
+    "id": "sl_chores",
+    "type": "function",
+    "z": "sl_tab",
+    "x": 370,
+    "y": 400,
+    "wires": [
+      [
+        "sl_palette"
+      ]
+    ],
+    "name": "Any chore pending?",
+    "func": "// The retained chore topics are the memory: after a restart the broker sends them all again.\nconst chore = msg.topic.split(\"/\").pop();\nconst pending = context.get(\"pending\") || {};\nconst p = String(msg.payload).trim().toLowerCase();\nif ([\"pending\", \"on\", \"1\", \"true\"].includes(p)) pending[chore] = true;\nelse if ([\"done\", \"off\", \"0\", \"false\", \"\"].includes(p)) delete pending[chore];\nelse { node.warn(`Chore ${chore}: expected pending or done, got \"${p}\"`); return null; }\ncontext.set(\"pending\", pending);\nconst names = Object.keys(pending);\nnode.status({ text: names.length ? \"pending: \" + names.join(\", \") : \"all done\" });\n// Wait for the burst of retained messages after a restart to finish before deciding.\nclearTimeout(context.get(\"settle\"));\ncontext.set(\"settle\", setTimeout(() => {\n    const look = Object.keys(context.get(\"pending\")).length ? \"chore\" : \"off\";\n    if (look === context.get(\"last\")) return;\n    context.set(\"last\", look);\n    node.send({ device: \"chores\", look });\n}, 500));\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "sl_t_p",
+    "type": "inject",
+    "z": "sl_tab",
+    "x": 160,
+    "y": 440,
+    "wires": [
+      [
+        "sl_t_out"
+      ]
+    ],
+    "name": "test: dishwasher pending",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "2",
+    "topic": "",
+    "payload": "pending",
+    "payloadType": "str"
+  },
+  {
+    "id": "sl_t_d",
+    "type": "inject",
+    "z": "sl_tab",
+    "x": 150,
+    "y": 480,
+    "wires": [
+      [
+        "sl_t_out"
+      ]
+    ],
+    "name": "test: dishwasher done",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "2",
+    "topic": "",
+    "payload": "done",
+    "payloadType": "str"
+  },
+  {
+    "id": "sl_t_out",
+    "type": "mqtt out",
+    "z": "sl_tab",
+    "x": 400,
+    "y": 460,
+    "wires": [],
+    "name": "home/chores/dishwasher",
+    "topic": "home/chores/dishwasher",
+    "qos": "1",
+    "retain": "true",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "sl_broker"
+  },
+  {
+    "id": "sl_c3",
+    "type": "comment",
+    "z": "sl_tab",
+    "x": 310,
+    "y": 540,
+    "wires": [],
+    "name": "4. Health: one message when a light is offline for 5 minutes, one when it is back",
+    "info": ""
+  },
+  {
+    "id": "sl_status_in",
+    "type": "mqtt in",
+    "z": "sl_tab",
+    "x": 150,
+    "y": 580,
+    "wires": [
+      [
+        "sl_health"
+      ]
+    ],
+    "name": "",
+    "topic": "statuslight/+/status",
+    "qos": "1",
+    "datatype": "utf8",
+    "broker": "sl_broker",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0
+  },
+  {
+    "id": "sl_health",
+    "type": "function",
+    "z": "sl_tab",
+    "x": 370,
+    "y": 580,
+    "wires": [
+      [
+        "sl_alert"
+      ]
+    ],
+    "name": "Offline > 5 min?",
+    "func": "const LIMIT = msg.limitMs || 5 * 60 * 1000;             // msg.limitMs is for testing\nconst dev = msg.topic.split(\"/\")[1];\nconst timers = context.get(\"timers\") || {};\nconst alerted = context.get(\"alerted\") || {};\nif (msg.payload === \"offline\") {\n    if (!timers[dev] && !alerted[dev]) timers[dev] = setTimeout(() => {\n        delete timers[dev];\n        alerted[dev] = true;\n        node.status({ fill: \"red\", shape: \"dot\", text: dev + \" offline\" });\n        node.send({ topic: dev, payload: `Status light \"${dev}\" is offline` });\n    }, LIMIT);\n} else {\n    clearTimeout(timers[dev]);\n    delete timers[dev];\n    if (alerted[dev]) node.send({ topic: dev, payload: `Status light \"${dev}\" is back online` });\n    delete alerted[dev];\n    node.status({ fill: \"green\", shape: \"dot\", text: dev + \" online\" });\n}\ncontext.set(\"timers\", timers);\ncontext.set(\"alerted\", alerted);\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": []
+  },
+  {
+    "id": "sl_alert",
+    "type": "debug",
+    "z": "sl_tab",
+    "x": 620,
+    "y": 580,
+    "wires": [],
+    "name": "ALERT (connect your notifier here)",
+    "active": true,
+    "tosidebar": true,
+    "console": true,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto"
+  }
+]
