@@ -30,7 +30,7 @@ For the light-carrying parts (front shell, diffuser) in transparent PETG:
 
 Per part:
 
-- **Front shell:** front face down. The cone overhangs 42° from vertical: printable without supports, but near the limit, so print the shell slowly with good cooling. Its front is 0.64 mm (`FRONT`), the same for every light; each light's brightness is set in software. Light also comes through the cone, so the sides glow softly; the three screw posts may show as faint darker stripes.
+- **Front shell:** front face down. The cone overhangs 42° from vertical: printable without supports, but near the limit, so print the shell slowly with good cooling. Both port openings are notches open to the back edge, so there are no bridges. Its front is 0.64 mm (`FRONT`), the same for every light; each light's brightness is set in software. Light also comes through the cone, so the sides glow softly; the three screw posts may show as faint darker stripes.
 - **Back cover:** outside face down. The devkit clips are thin, so print them slowly.
 - **Ring carrier:** white, arcs up.
 - **Diffuser:** white or natural PETG, flat side down, feet up. Four 0.16 mm layers, 100 % infill, concentric pattern.
@@ -42,7 +42,7 @@ Per part:
 | `front_shell` | Cone with the front wall, screw posts with inserts, diffuser pads | translucent PETG, front down |
 | `diffuser` | 0.64 mm ring over the LEDs, feet between the LEDs | white or natural PETG, flat side down |
 | `ring_carrier` | Plate the ring is taped to; rests on the cone | white PETG, arcs up |
-| `back_cover` | Holds the devkit (clips) and the pigtail (channel, gate); 3 screws | any PETG, outside down |
+| `back_cover` | Holds the devkit (clips) and the pigtail (channel, gate); a tab closes the top of the micro-USB notch; 3 screws | any PETG, outside down |
 | `test_pigtail_cover` + `test_pigtail_shell` | Just the pigtail channel and wall notch, to check the fit | once |
 | `test_wall_coupon` | Cup over the ring with 3 / 4 / 5 / 6 layer quarters and diffuser pads | once, same settings as the shell |
 | `assembly.step` | Everything assembled, with the components, for CAD viewers | - |

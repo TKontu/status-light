@@ -52,6 +52,7 @@ BOSS_D = 7.0
 INSERT_D, INSERT_DEPTH = 3.4, 6.5   # M2.5 heat-set insert, 3.5 mm OD: check its datasheet
 CLEAR = 0.15
 USB_SLOT = True       # opening for emergency micro-USB flashing
+USB_SLOT_W, USB_SLOT_H = 12.0, 8.0   # fits a micro-USB plug's overmold
 SQUEEZE = 0.25        # clamp on the soft overmold
 CLIP, FENCE, PAD = 1.2, 1.4, 0.8
 
@@ -138,6 +139,11 @@ _rp = r_in(Z_CAR_B) - 2.6
 POSTS = spots(_rp, 2.6, 3, [150, 30, 100], [(x, y, BOSS_D / 2 + 0.5) for x, y in BOSSES])
 
 
+def usb_slot():
+    """Centre (x, z) of the micro-USB opening."""
+    return (DX0 + DX1) / 2, Z_PCB_T - 1.35
+
+
 def shell():
     out = revolve([(0, 0), (FRONT_R - 0.6, 0), (FRONT_R + 0.6 * _dr / _dz, 0.6), (R_OUT, Z_CONE),
                    (R_OUT, Z_PLATE), (0, Z_PLATE)])
@@ -157,9 +163,10 @@ def shell():
             s = s.union(pad.rotate((0, 0, 0), (0, 0, 1), 60 * i))
     # notch for the pigtail, open to the back so the cover drops in with it fitted
     s = s.cut(box(PX0 - 0.2, PX1 + 0.2, -YF_OUT - 1, -YF + 0.01, Z_PIG_T + SQUEEZE, Z_PLATE + 1))
-    if USB_SLOT:
-        xc, zc = (DX0 + DX1) / 2, Z_PCB_T - 1.35
-        s = s.cut(box(xc - 6, xc + 6, -YF_OUT - 1, -YF + 0.01, zc - 4, zc + 4).edges("|Y").fillet(1.5))
+    if USB_SLOT:   # open to the back like the pigtail notch: no bridge to print; the cover's tab closes it
+        xc, zc = usb_slot()
+        w, h = USB_SLOT_W / 2, USB_SLOT_H / 2
+        s = s.cut(box(xc - w, xc + w, -YF_OUT - 1, -YF + 0.01, zc - h, Z_PLATE + 2).edges("|Y").fillet(1.5))
     return s
 
 
@@ -224,6 +231,11 @@ def cover():
         c = c.union(hook(fx0 + 0.01, -1, yc))
         cx = DX0 - CLEAR
         c = c.union(box(cx - CLIP, cx, yc - 3, yc + 3, top, e)).union(hook(cx - 0.01, 1, yc))
+    if USB_SLOT:   # tab that fills the top of the micro-USB notch in the wall
+        xc, zc = usb_slot()
+        w, h = USB_SLOT_W / 2 - CLEAR, USB_SLOT_H / 2
+        tab = box(xc - w, xc + w, -YF_OUT, -YF, zc + h + CLEAR, e).edges("|Y").fillet(1.3)
+        c = c.union(tab.intersect(box(-99, 99, -99, 99, zc + h + CLEAR, e)))
     # pigtail: pad (also closes the wall notch), outer fence, groove ribs, gate
     c = c.union(box(PX0, PX1, -YF_OUT, PY1 + 2.9, Z_PIG_B, e))
     ox0 = PX1 + CLEAR

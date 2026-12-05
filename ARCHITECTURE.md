@@ -198,7 +198,7 @@ From front to back:
 - The ring is taped to a carrier plate. Its edge follows the cone, so the cone holds it, the screw posts key its rotation, and three pins on the cover hold it in place. Nothing stands between the LEDs and the front.
 - The devkit clips onto the back cover, and the pigtail lies beside it.
 - The cover pushes straight on and is held by three M2.5 screws into heat-set inserts.
-- The micro-USB opening is for emergency flashing. Set `USB_SLOT = False` to leave it out.
+- The micro-USB opening is for emergency flashing. Like the pigtail's, it is a notch open to the back edge, so the shell has no overhang to print there; a tab on the back cover closes its top. Set `USB_SLOT = False` to leave it out.
 - Option: putting the pigtail **under** the devkit, between its header rows, would shrink the back to about 70 mm across, but make the case about 5 mm deeper.
 
 ### 6.2 Light output: openings vs through the wall
