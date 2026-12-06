@@ -42,6 +42,7 @@ A round case, 52 mm across at the front and 77.7 mm at the back, 25 mm deep. It 
 |---|---|
 | [BOM.md](BOM.md) | Parts, hardware, printed parts |
 | [ASSEMBLY.md](ASSEMBLY.md) | Wiring and step-by-step build |
+| [docs/schematic/](docs/schematic/README.md) | Schematic: KiCad, PDF, PNG |
 | [firmware/](firmware/README.md) | ESPHome configuration |
 | [node-red/](node-red/README.md) | Node-RED flow |
 | [cad/](cad/README.md) | Parametric enclosure, STL and STEP |
@@ -55,6 +56,7 @@ A round case, 52 mm across at the front and 77.7 mm at the back, 25 mm deep. It 
 | Firmware | `pip install esphome` | ESPHome 2026.11.2, both lights compile |
 | Case | `pip install cadquery pillow matplotlib` | CadQuery 2.8 |
 | Flow test | Node.js, then `cd node-red && npm install && npm test` | Node-RED 5.0.10, Node.js 22 |
+| Schematic | KiCad 9 (`kicad-cli`), optional `pip install pymupdf` for the PNG | KiCad 9.0.9 |
 
 ## Status
 
@@ -62,6 +64,7 @@ Designed, not built. Everything has been checked in software only:
 
 - **Firmware:** both lights compile.
 - **Node-RED flow:** 18 end-to-end checks pass against a real Node-RED with a local test broker.
+- **Schematic:** KiCad's electrical rules check finds no problems, and its netlist matches the intended wiring, connection by connection.
 - **Case:** the script checks that every part is a single valid solid and that nothing collides, including while closing.
 
 All sizes are caliper-measured except the devkit width (27.9 mm), the pigtail's groove position and cable diameter, and the level shifter, which come from photos. Print the test pieces before the full case.

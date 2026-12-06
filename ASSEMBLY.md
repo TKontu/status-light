@@ -11,6 +11,10 @@
 
 Power only from the USB-C pigtail **or** micro-USB, never both.
 
+![Schematic](docs/schematic/statuslight.png)
+
+The full schematic is [docs/schematic/statuslight.pdf](docs/schematic/statuslight.pdf); the KiCad source is in [docs/schematic/](docs/schematic/README.md). Below is the same circuit as a wiring sketch.
+
 ```
 pigtail red ───┬── devkit V5
    (+5 V)      ├── shifter HV

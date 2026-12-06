@@ -34,6 +34,8 @@ ring DO: unused (could chain a second ring later)
 
 ### 2.2 Wiring table
 
+The schematic is in [docs/schematic/](docs/schematic/README.md).
+
 | From | To | Notes |
 |---|---|---|
 | USB-C pigtail red wire (VBUS) | 5 V rail | Check the colours with a meter before soldering. |
